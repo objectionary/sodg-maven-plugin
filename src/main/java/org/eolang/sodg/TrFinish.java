@@ -55,6 +55,7 @@ final class TrFinish extends TrEnvelope {
 
     private static XML checkTree(final XML input) {
         final Set<String> seen = new HashSet<>();
+        seen.add("ν0");
         TrFinish.traverse(input, "ν0", seen);
         final List<String> ids = input.xpath("//v/@id");
         if (ids.size() != seen.size()) {

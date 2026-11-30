@@ -16,7 +16,6 @@ import org.eolang.xax.Xtory;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,16 +24,10 @@ import org.junit.jupiter.params.ParameterizedTest;
  * Test cases for {@link Sodg}.
  *
  * @since 0.1
- * @todo #5:90min Enable all the {@link Sodg} tests.
- *  Currently they are disabled because the SODG generation is outdated.
- *  We need to update the SODG generation and enable the tests.
- *  Also, you might need to use {@link #inclusion(Xtory)} method to
- *  get the correct inclusion for the {@link #generatesSodgForPacks(String)} test.
  */
 final class SodgTest {
 
     @Test
-    @Disabled
     void convertsToGraph() throws IOException {
         final StringBuilder program = new StringBuilder(1000);
         for (int idx = 0; idx < 40; ++idx) {
@@ -53,7 +46,6 @@ final class SodgTest {
     @ParameterizedTest
     @ClasspathSource(value = "org/eolang/maven/sodg/sodgs/", glob = "**.yaml")
     @SuppressWarnings("unchecked")
-    @Disabled
     void generatesSodgForPacks(final String pack) throws IOException {
         final Xtory xtory = new XtSticky(new XtYaml(pack));
         Assumptions.assumeTrue(xtory.map().get("skip") == null, "This pack is skipped");
@@ -71,16 +63,5 @@ final class SodgTest {
             );
         }
         Assertions.assertAll(assertions);
-    }
-
-    @SuppressWarnings("unused")
-    private static String inclusion(final Xtory xtory) {
-        Object inclusion = xtory.map().get("inclusion");
-        if (inclusion == null) {
-            inclusion = "**";
-        } else {
-            inclusion = inclusion.toString().substring(1, inclusion.toString().length() - 1);
-        }
-        return inclusion.toString();
     }
 }
