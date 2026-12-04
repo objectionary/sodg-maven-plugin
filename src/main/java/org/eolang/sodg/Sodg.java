@@ -14,9 +14,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.logging.Level;
 import org.cactoos.list.ListOf;
+import org.w3c.dom.Node;
 import org.xembly.Directive;
 import org.xembly.Directives;
-import org.w3c.dom.Node;
 import org.xembly.ImpossibleModificationException;
 import org.xembly.Xembler;
 
@@ -76,10 +76,13 @@ final class Sodg {
      * @return Graph XML
      */
     XML value() {
-        final XML sodg = this.withTime(new Xsline(this.train).pass(this.before));
-        final String xembly = new Xsline(new TrXembly()).pass(sodg)
-            .xpath("/xembly/text()").get(0);
-        final List<Directive> directives = new ListOf<>(new Directives(xembly));
+        final List<Directive> directives = new ListOf<>(
+            new Directives(
+                new Xsline(new TrXembly()).pass(
+                    Sodg.withTime(new Xsline(this.train).pass(this.before))
+                ).xpath("/xembly/text()").get(0)
+            )
+        );
         return new Xsline(new TrFinish(Level.INFO)).pass(
             new XMLDocument(
                 new Xembler(
@@ -91,13 +94,7 @@ final class Sodg {
         );
     }
 
-    /**
-     * Add the creation time to SODG as a meta instruction.
-     *
-     * @param sodg SODG XML
-     * @return SODG XML with the time
-     */
-    private XML withTime(final XML sodg) {
+    private static XML withTime(final XML sodg) {
         final Node node = sodg.deepCopy();
         try {
             new Xembler(
