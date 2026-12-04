@@ -84,7 +84,7 @@ final class ItsAngryTest {
                 ),
                 temp.resolve("sodg")
             ),
-            Matchers.equalTo(2)
+            Matchers.equalTo(3)
         );
     }
 

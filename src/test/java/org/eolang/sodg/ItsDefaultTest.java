@@ -48,7 +48,7 @@ final class ItsDefaultTest {
                 ),
                 temp.resolve("foo.sodg")
             ),
-            Matchers.equalTo(9)
+            Matchers.equalTo(10)
         );
     }
 

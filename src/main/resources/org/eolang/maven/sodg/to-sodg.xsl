@@ -31,6 +31,13 @@
         </xsl:call-template>
       </xsl:if>
       <xsl:apply-templates select="//o[not(@base='Φ.bytes') and not(eo:has-data(.))]" mode="sodg"/>
+      <!-- A named formation is an attribute of its owner, or of the root `b0`. -->
+      <xsl:for-each select="//o[eo:abstract(.) and @name and not(@name=$eo:lambda) and not(@base)]">
+        <xsl:call-template name="i">
+          <xsl:with-param name="name" select="'member'"/>
+          <xsl:with-param name="args" select="(if (ancestor::o[not(@base)][1]) then eo:object(ancestor::o[not(@base)][1]) else 'b0', @name, eo:object(.))"/>
+        </xsl:call-template>
+      </xsl:for-each>
     </xsl:copy>
   </xsl:template>
   <xsl:template match="o" mode="sodg">
