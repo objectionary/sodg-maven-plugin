@@ -99,10 +99,24 @@
     <xsl:text>";</xsl:text>
     <xsl:value-of select="$EOL"/>
   </xsl:template>
-  <!-- Member `(owner, a, o)`: the object `o` is the attribute `a` of `owner` -->
-  <xsl:template match="i[@name='member']">
+  <!-- Place child a[3] under name a[2] on its owner a[1]. -->
+  <xsl:template match="i[@name=('member', 'put')]">
+    <xsl:variable name="owner" select="if (a[1]='b0') then 'ν0' else a[1]"/>
+    <xsl:if test="@name='put'">
+      <xsl:if test="$testing = 'yes'">
+        <xsl:text>XPATH "/graph/v[@id='</xsl:text>
+        <xsl:value-of select="a[3]"/>
+        <xsl:text>']"; STRICT "1"; </xsl:text>
+      </xsl:if>
+      <!-- Replace any previous edge with the same name. -->
+      <xsl:text>XPATH "/graph/v[@id='</xsl:text>
+      <xsl:value-of select="$owner"/>
+      <xsl:text>']/e[@title='</xsl:text>
+      <xsl:value-of select="a[2]"/>
+      <xsl:text>']"; REMOVE; </xsl:text>
+    </xsl:if>
     <xsl:text>XPATH "/graph/v[@id='</xsl:text>
-    <xsl:value-of select="if (a[1]='b0') then 'ν0' else a[1]"/>
+    <xsl:value-of select="$owner"/>
     <xsl:text>']"; STRICT "1"; </xsl:text>
     <xsl:value-of select="$TAB"/>
     <xsl:text>ADD "e";</xsl:text>
@@ -114,36 +128,37 @@
     <xsl:text>ATTR "title", "</xsl:text>
     <xsl:value-of select="a[2]"/>
     <xsl:text>";</xsl:text>
+    <xsl:if test="@name='put'">
+      <xsl:value-of select="$TAB"/>
+      <xsl:text>ATTR "attr", "</xsl:text>
+      <xsl:value-of select="a[2]"/>
+      <xsl:text>";</xsl:text>
+    </xsl:if>
     <xsl:value-of select="$EOL"/>
   </xsl:template>
-  <!-- Add application to graph -->
+  <!-- Each application has its own result vertex, prototype and argument edges. -->
   <xsl:template match="i[@name='application']">
+    <xsl:variable name="args" select="a[position() &gt; 2][position() mod 2 = 1][following-sibling::a]"/>
     <xsl:if test="$testing = 'yes'">
-      <!-- Validate the presence of application vertex: -->
       <xsl:text>XPATH "/graph/v[@id='</xsl:text>
       <xsl:value-of select="a[1]"/>
-      <xsl:text>']"; STRICT "1"; </xsl:text>
-      <!-- Validate the absence of V2.A edge: -->
-      <xsl:text>XPATH "/graph/v[@id='</xsl:text>
-      <xsl:value-of select="a[2]"/>
-      <xsl:text>']/e[@title='</xsl:text>
-      <xsl:value-of select="a[3]"/>
       <xsl:text>']"; STRICT "0"; </xsl:text>
     </xsl:if>
-    <!-- Go to V1: -->
+    <xsl:text>XPATH "/graph"; ADD "v"; ATTR "id", "</xsl:text>
+    <xsl:value-of select="a[1]"/>
+    <xsl:text>";</xsl:text>
+    <xsl:value-of select="$EOL"/>
     <xsl:text>XPATH "/graph/v[@id='</xsl:text>
     <xsl:value-of select="a[1]"/>
     <xsl:text>']"; STRICT "1"; </xsl:text>
     <xsl:value-of select="$TAB"/>
-    <!-- Add edge: -->
-    <xsl:text>ADD "e";</xsl:text>
-    <xsl:value-of select="$TAB"/>
+    <xsl:text>ADD "e"; ATTR "title", "π"; </xsl:text>
     <xsl:text>ATTR "to", "</xsl:text>
     <xsl:value-of select="a[2]"/>
     <xsl:text>"; </xsl:text>
     <xsl:value-of select="$TAB"/>
     <xsl:text>ATTR "bindings", "</xsl:text>
-    <xsl:for-each select="a[position() &gt; 2][position() mod 2 = 1][following-sibling::a]">
+    <xsl:for-each select="$args">
       <xsl:value-of select="concat(., ':', following-sibling::a[1])"/>
       <xsl:if test="position() != last()">
         <xsl:text> </xsl:text>
@@ -151,44 +166,14 @@
     </xsl:for-each>
     <xsl:text>";</xsl:text>
     <xsl:value-of select="$EOL"/>
-  </xsl:template>
-  <!-- Add an application result to it's formation -->
-  <xsl:template match="i[@name='put']">
-    <xsl:if test="$testing = 'yes'">
-      <!-- Validate the presence of vertex V2: -->
-      <xsl:text>XPATH "/graph/v[@id='</xsl:text>
-      <xsl:value-of select="a[3]"/>
-      <xsl:text>']"; STRICT "1"; </xsl:text>
-      <!-- Validate the absence of V1.A edge: -->
-      <xsl:text>XPATH "/graph/v[@id='</xsl:text>
-      <xsl:value-of select="a[1]"/>
-      <xsl:text>']/e[@title='</xsl:text>
-      <xsl:value-of select="a[3]"/>
-      <xsl:text>']"; STRICT "0"; </xsl:text>
-    </xsl:if>
-    <!-- Delete A-edge at V3 if it already exists: -->
-    <xsl:text>XPATH "/graph/v[@id='</xsl:text>
-    <xsl:value-of select="a[3]"/>
-    <xsl:text>']/e[@title='</xsl:text>
-    <xsl:value-of select="a[2]"/>
-    <xsl:text>']"; REMOVE; </xsl:text>
-    <xsl:value-of select="$TAB"/>
-    <!-- Go to V3: -->
-    <xsl:text>XPATH "/graph/v[@id='</xsl:text>
-    <xsl:value-of select="a[3]"/>
-    <xsl:text>']"; STRICT "1"; </xsl:text>
-    <xsl:value-of select="$TAB"/>
-    <!-- Add edge: -->
-    <xsl:text>ADD "e";</xsl:text>
-    <xsl:value-of select="$TAB"/>
-    <xsl:text>ATTR "to", "</xsl:text>
-    <xsl:value-of select="a[1]"/>
-    <xsl:text>"; </xsl:text>
-    <xsl:value-of select="$TAB"/>
-    <xsl:text>ATTR "attr", "</xsl:text>
-    <xsl:value-of select="a[2]"/>
-    <xsl:text>";</xsl:text>
-    <xsl:value-of select="$EOL"/>
+    <xsl:for-each select="$args">
+      <xsl:text>UP; ADD "e"; ATTR "title", "</xsl:text>
+      <xsl:value-of select="."/>
+      <xsl:text>"; ATTR "to", "</xsl:text>
+      <xsl:value-of select="following-sibling::a[1]"/>
+      <xsl:text>";</xsl:text>
+      <xsl:value-of select="$EOL"/>
+    </xsl:for-each>
   </xsl:template>
   <!-- Set delta-asset to the object -->
   <xsl:template match="i[@name='delta']">
